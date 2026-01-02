@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Scientific Calculator</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+    background: #121212;
+    color: white;
+}
+
+.calculator {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 25px;
+    background: #1e1e1e;
+    border-radius: 20px;
+}
+
+/* DISPLAY */
+.display {
+    background: #2a2a2a;
+    border-radius: 20px;
+    padding: 25px;
+    font-size: 2.4rem;
+    text-align: right;
+    margin-bottom: 25px;
+    min-height: 80px;
+}
+
+/* GRID */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 14px;
+}
+
+/* BUTTON */
+.btn-calc {
+    background: #2d3446;
+    border: none;
+    color: white;
+    padding: 22px 0;
+    border-radius: 18px;
+    font-size: 1.1rem;
+}
+
+.btn-calc:hover {
+    background: #3b4360;
+}
+
+/* OPERATOR */
+.btn-op {
+    background: #3a4a6b;
+}
+
+/* EQUAL */
+.btn-equal {
+    background: #a9c7ff;
+    color: #000;
+    font-weight: bold;
+}
+
+/* EMPTY SPACE */
+.empty {
+    visibility: hidden;
+}
+/* CLICK ANIMATION */
+.btn-calc {
+    transition: all 0.15s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+/* PRESS EFFECT */
+.btn-calc:active {
+    transform: scale(0.92);
+    box-shadow: 0 0 12px rgba(169, 199, 255, 0.6);
+}
+
+/* HOVER GLOW */
+.btn-calc:hover {
+    box-shadow: 0 0 10px rgba(120, 150, 255, 0.25);
+}
+
+/* RIPPLE */
+.btn-calc::after {
+    content: "";
+    position: absolute;
+    width: 120%;
+    height: 120%;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 50%;
+    transform: scale(0);
+    opacity: 0;
+    transition: transform 0.4s, opacity 0.6s;
+    top: -10%;
+    left: -10%;
+}
+
+.btn-calc:active::after {
+    transform: scale(1);
+    opacity: 1;
+    transition: 0s;
+}
+
+/* EQUAL SPECIAL */
+.btn-equal {
+    box-shadow: 0 0 18px rgba(169, 199, 255, 0.6);
+}
+
+.btn-equal:hover {
+    box-shadow: 0 0 26px rgba(169, 199, 255, 0.9);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <div class="display" id="display">0</div>
+
+    <div class="grid">
+        <!-- Row 1 -->
+        <button class="btn-calc">Deg</button>
+        <button class="btn-calc">Rad</button>
+        <button class="btn-calc">x!</button>
+        <button class="btn-calc">(</button>
+        <button class="btn-calc">)</button>
+        <button class="btn-calc">%</button>
+        <button class="btn-calc">AC</button>
+
+        <!-- Row 2 -->
+        <button class="btn-calc">sin</button>
+        <button class="btn-calc">ln</button>
+        <button class="btn-calc">7</button>
+        <button class="btn-calc">8</button>
+        <button class="btn-calc">9</button>
+        <button class="btn-calc btn-op">÷</button>
+        <div class="empty"></div>
+
+        <!-- Row 3 -->
+        <button class="btn-calc">cos</button>
+        <button class="btn-calc">log</button>
+        <button class="btn-calc">4</button>
+        <button class="btn-calc">5</button>
+        <button class="btn-calc">6</button>
+        <button class="btn-calc btn-op">×</button>
+        <div class="empty"></div>
+
+        <!-- Row 4 -->
+        <button class="btn-calc">tan</button>
+        <button class="btn-calc">√</button>
+        <button class="btn-calc">1</button>
+        <button class="btn-calc">2</button>
+        <button class="btn-calc">3</button>
+        <button class="btn-calc btn-op">−</button>
+        <div class="empty"></div>
+
+        <!-- Row 5 -->
+        <button class="btn-calc">Ans</button>
+        <button class="btn-calc">xʸ</button>
+        <button class="btn-calc">0</button>
+        <button class="btn-calc">.</button>
+        <button class="btn-calc btn-equal">=</button>
+        <button class="btn-calc btn-op">+</button>
+        <div class="empty"></div>
+    </div>
+
+</div>
+
+<script>
+let display = document.getElementById("display");
+let expression = "";
+let lastAnswer = 0;
+
+document.querySelectorAll(".btn-calc").forEach(btn => {
+    btn.addEventListener("click", () => {
+        let v = btn.innerText;
+
+        // Animasi display
+        display.style.transform = "scale(1.05)";
+        setTimeout(() => display.style.transform = "scale(1)", 120);
+
+        // CLEAR
+        if (v === "AC") {
+            expression = "";
+            display.innerText = "0";
+        }
+
+        // EQUAL → KIRIM KE PYTHON
+        else if (v === "=") {
+    fetch("/hitung", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ expression: expression })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.result !== undefined) {
+            display.innerText = data.result;
+            expression = data.result.toString();
+        } else {
+            display.innerText = data.error;
+            expression = "";
+        }
+    })
+    .catch(() => {
+        display.innerText = "Terjadi kesalahan";
+        expression = "";
+    });
+}
+
+
+        // ANS
+        else if (v === "Ans") {
+            expression += lastAnswer;
+            display.innerText = expression;
+        }
+
+        else if (v === "sin" || v === "cos" || v === "tan" || v === "log" || v === "ln" || v === "√") {
+    expression += v + "(";
+    display.innerText = expression;
+}
+
+else if (v === "x!") {
+    expression += "!";
+    display.innerText = expression;
+}
+
+else if (v === "xʸ") {
+    expression += "**";
+    display.innerText = expression;
+}
+
+
+        // INPUT NORMAL (angka & operator)
+        else {
+            if (display.innerText === "0") {
+                expression = v;
+            } else {
+                expression += v;
+            }
+            display.innerText = expression;
+        }
+    });
+});
+</script>
+
+
+
+</body>
+</html>
